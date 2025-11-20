@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daniel Moyo Banking Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 20px;
+    }
+    h1 { color: #1a73e8; }
+    h2 { color: #333; }
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover { background-color: #155ab6; }
+    .output { 
+      margin-top: 20px; 
+      padding: 15px; 
+      background-color: #fff; 
+      border-radius: 5px; 
+      min-height: 50px;
+    }
+    input { padding: 7px; margin: 5px; border-radius: 3px; border: 1px solid #ccc; }
+    .section { margin-bottom: 25px; background: #e6e6e6; padding: 15px; border-radius: 8px; }
+    #accountsList { margin-top: 10px; padding: 10px; background: #fff; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Daniel Moyo Banking Management System</h1>
+  
+  <div class="section">
+    <h2>Create Account</h2>
+    <input type="text" id="accName" placeholder="Enter Name">
+    <input type="number" id="accBalance" placeholder="Initial Balance">
+    <button onclick="createAccount()">Create Account</button>
+  </div>
+
+  <div class="section">
+    <h2>Account Operations</h2>
+    <input type="text" id="accNameOp" placeholder="Enter Name">
+    <input type="number" id="amount" placeholder="Amount">
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+    <button onclick="checkBalance()">Check Balance</button>
+  </div>
+
+  <div class="section">
+    <h2>All Accounts</h2>
+    <button onclick="showAccounts()">Show Accounts</button>
+    <button onclick="resetAccounts()">Reset All Accounts</button>
+    <div id="accountsList"></div>
+  </div>
+  
+  <div class="output" id="output"></div>
+  
+  <script>
+    let accounts = {}; // Stores accounts as {name: balance}
+
+    function createAccount() {
+      const name = document.getElementById("accName").value.trim();
+      const balance = parseFloat(document.getElementById("accBalance").value);
+      if(!name || isNaN(balance) || balance < 0){
+        showOutput("❌ Please enter a valid name and initial balance.");
+        return;
+      }
+      if(accounts[name]){
+        showOutput(`❌ Account for <b>${name}</b> already exists.`);
+        return;
+      }
+      accounts[name] = balance;
+      showOutput(`✅ Account created for <b>${name}</b> with balance $${balance.toFixed(2)}.`);
+      document.getElementById("accName").value = "";
+      document.getElementById("accBalance").value = "";
+    }
+
+    function deposit() {
+      const name = document.getElementById("accNameOp").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      if(!accounts[name]){
+        showOutput(`❌ Account not found: ${name}`);
+        return;
+      }
+      if(isNaN(amount) || amount <= 0){
+        showOutput("❌ Enter a valid deposit amount.");
+        return;
+      }
+      accounts[name] += amount;
+      showOutput(`✅ Deposited $${amount.toFixed(2)} to <b>${name}</b>. New balance: $${accounts[name].toFixed(2)}.`);
+      clearOpFields();
+    }
+
+    function withdraw() {
+      const name = document.getElementById("accNameOp").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      if(!accounts[name]){
+        showOutput(`❌ Account not found: ${name}`);
+        return;
+      }
+      if(isNaN(amount) || amount <= 0){
+        showOutput("❌ Enter a valid withdrawal amount.");
+        return;
+      }
+      if(amount > accounts[name]){
+        showOutput("❌ Insufficient funds.");
+        return;
+      }
+      accounts[name] -= amount;
+      showOutput(`✅ Withdrew $${amount.toFixed(2)} from <b>${name}</b>. New balance: $${accounts[name].toFixed(2)}.`);
+      clearOpFields();
+    }
+
+    function checkBalance() {
+      const name = document.getElementById("accNameOp").value.trim();
+      if(!accounts[name]){
+        showOutput(`❌ Account not found: ${name}`);
+        return;
+      }
+      showOutput(`<b>${name}</b> has balance: $${accounts[name].toFixed(2)}.`);
+    }
+
+    function showAccounts() {
+      const listDiv = document.getElementById("accountsList");
+      if(Object.keys(accounts).length === 0){
+        listDiv.innerHTML = "No accounts created yet.";
+        return;
+      }
+      let html = "<ul>";
+      for(const [name, balance] of Object.entries(accounts)){
+        html += `<li><b>${name}</b>: $${balance.toFixed(2)}</li>`;
+      }
+      html += "</ul>";
+      listDiv.innerHTML = html;
+    }
+
+    function resetAccounts() {
+      if(confirm("Are you sure you want to reset all accounts?")){
+        accounts = {};
+        document.getElementById("accountsList").innerHTML = "";
+        showOutput("⚠️ All accounts have been reset.");
+      }
+    }
+
+    function showOutput(message){
+      document.getElementById("output").innerHTML = message;
+    }
+
+    function clearOpFields(){
+      document.getElementById("accNameOp").value = "";
+      document.getElementById("amount").value = "";
+    }
+  </script>
+</body>
+</html>
