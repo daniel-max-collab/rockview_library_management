@@ -1,14 +1,8 @@
 """
 library_management_sample.py
 Rockview University - ICT214 (Python Programming)
-School Library Management System (Backend + Text Menu Frontend)
-
-Instructions:
-- Save this file as library_management_<StudentNumber>.py
-- Run with: python library_management_<StudentNumber>.py
-- Data stored in 'books.json' in the same folder.
-
-Author: Daniel (you can add your full name & student number)
+School Library Management System 
+Author: Moyo Daniel 2024062081
 """
 
 import json
